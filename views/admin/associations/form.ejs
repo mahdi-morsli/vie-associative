@@ -1,0 +1,18 @@
+<%- include('../../partials/admin-head', { title, section }) %>
+<p class="crumb"><a href="/admin/associations">Associations</a></p>
+<h1><%= title %></h1>
+<form class="form-card" method="post" action="<%= mode === 'create' ? '/admin/associations' : '/admin/associations/' + String(association._id) %>">
+  <%- csrfField() %>
+  <%- include('../../partials/field', { name: 'name', label: 'Nom', value: association.name, fieldError: errors.name, required: true, maxlength: 80 }) %>
+  <%- include('../../partials/field', { name: 'description', label: 'Description', type: 'textarea', value: association.description, fieldError: errors.description, required: true, maxlength: 2000 }) %>
+  <div class="form-grid">
+    <%- include('../../partials/field', { name: 'contactEmail', label: 'Email de contact', type: 'email', value: association.contactEmail, fieldError: errors.contactEmail, required: true }) %>
+    <%- include('../../partials/field', { name: 'contactPhone', label: 'Téléphone', hint: '(facultatif)', value: association.contactPhone, fieldError: errors.contactPhone, maxlength: 30 }) %>
+  </div>
+  <%- include('../../partials/field', { name: 'logoUrl', label: 'Adresse du logo', hint: '(facultatif, https://…)', type: 'url', value: association.logoUrl, fieldError: errors.logoUrl }) %>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit"><%= mode === 'create' ? 'Créer l’association' : 'Enregistrer' %></button>
+    <a class="btn" href="/admin/associations">Annuler</a>
+  </div>
+</form>
+<%- include('../../partials/admin-foot') %>

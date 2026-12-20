@@ -1,0 +1,14 @@
+<%- include('../partials/head', { title: 'Connexion' }) %>
+<div class="wrap auth">
+  <h1>Connexion</h1>
+  <% if (error) { %><p class="flash flash-error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/login">
+    <%- csrfField() %>
+    <input type="hidden" name="next" value="<%= next %>">
+    <%- include('../partials/field', { name: 'email', label: 'Adresse email', type: 'email', value: values.email, required: true, autocomplete: 'email' }) %>
+    <%- include('../partials/field', { name: 'password', label: 'Mot de passe', type: 'password', required: true, autocomplete: 'current-password' }) %>
+    <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+  </form>
+  <p class="alt">Pas encore de compte ? <a href="/register">Créer un compte</a></p>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,1 @@
+<span class="logo<%= locals.large ? ' logo-lg' : '' %>" aria-hidden="true"><% if (association.logoUrl) { %><img src="<%= association.logoUrl %>" alt="" loading="lazy"><% } else { %><%= initials(association.name) %><% } %></span>

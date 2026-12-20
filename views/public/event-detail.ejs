@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: event.title }) %>
+<%
+  const assoc = event.association;
+  const past = isPast(event);
+  const left = seatsLeft(event);
+  const confirmed = registration && registration.status === 'confirmed';
+%>
+<div class="wrap detail cat-<%= event.category %>">
+  <article>
+    <% if (!event.isPublished) { %>
+      <p class="notice">Brouillon : cet événement n’est visible que par les responsables de l’association.</p>
+    <% } else if (!assoc.isActive) { %>
+      <p class="notice">L’association est désactivée : cet événement n’est visible que par ses responsables.</p>
+    <% } %>
+    <p><span class="chip"><%= categoryLabel(event.category) %></span></p>
+    <h1><%= event.title %></h1>
+    <div class="detail-date">
+      <div class="day"><span class="day-num"><%= dayNum(event.date) %></span><span class="day-wk"><%= monthLong(event.date) %></span></div>
+      <p class="when"><strong><%= fmtDateLong(event.date) %></strong>à <%= fmtTime(event.date) %></p>
+    </div>
+    <div class="prose"><%= event.description %></div>
+    <dl class="facts">
+      <div><dt>Organisé par</dt><dd><a href="/associations/<%= assoc.id %>"><%= assoc.name %></a></dd></div>
+      <div><dt>Lieu</dt><dd><%= event.location %></dd></div>
+      <div><dt>Contact</dt><dd><a href="mailto:<%= assoc.contactEmail %>"><%= assoc.contactEmail %></a></dd></div>
+    </dl>
+  </article>
+
+  <aside class="panel" aria-label="Inscription">
+    <p class="big"><%= left %></p>
+    <p class="small">place<%= left > 1 ? 's' : '' %> restante<%= left > 1 ? 's' : '' %> sur <%= event.capacity %></p>
+    <progress class="meter<%= left <= 5 ? ' is-low' : '' %>" max="<%= event.capacity %>" value="<%= event.registeredCount %>" aria-label="Places occupées"></progress>
+
+    <% if (past) { %>
+      <p class="notice">Cet événement est terminé.</p>
+    <% } else if (!event.isPublished || !assoc.isActive) { %>
+      <p class="small">Les inscriptions ouvriront à la publication.</p>
+    <% } else if (confirmed) { %>
+      <p class="notice">Vous êtes inscrit à cet événement.</p>
+      <form action="/events/<%= event.id %>/cancel" method="post" data-confirm="Annuler votre inscription ?">
+        <%- csrfField() %>
+        <button class="btn btn-danger btn-block" type="submit">Annuler mon inscription</button>
+      </form>
+    <% } else if (isFull(event)) { %>
+      <p class="notice">Cet événement est complet.</p>
+    <% } else if (!currentUser) { %>
+      <p><a class="btn btn-primary btn-block" href="/login?next=<%= encodeURIComponent('/events/' + event.id) %>">Se connecter pour s’inscrire</a></p>
+      <p class="small">Pas encore de compte ? <a href="/register">Créez-en un</a>.</p>
+    <% } else { %>
+      <form action="/events/<%= event.id %>/register" method="post">
+        <%- csrfField() %>
+        <button class="btn btn-primary btn-block" type="submit"><%= registration ? 'Me réinscrire' : 'M’inscrire' %></button>
+      </form>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/foot') %>

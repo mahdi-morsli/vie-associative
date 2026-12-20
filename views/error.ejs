@@ -1,0 +1,9 @@
+<%- include('partials/head', { title }) %>
+<div class="wrap error-page">
+  <p class="code"><%= status %></p>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <% if (details) { %><ul><% for (const [field, text] of Object.entries(details)) { %><li><%= text %></li><% } %></ul><% } %>
+  <p><a class="btn btn-primary" href="/">Retour à l’accueil</a></p>
+</div>
+<%- include('partials/foot') %>

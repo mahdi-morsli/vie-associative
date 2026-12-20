@@ -1,0 +1,24 @@
+<%- include('../partials/head', { title: association.name }) %>
+<div class="wrap">
+  <section class="hero">
+    <%- include('../partials/logo', { association, large: true }) %>
+    <h1><%= association.name %></h1>
+    <% if (!association.isActive) { %><p class="notice">Cette association est désactivée : elle n’est visible que par ses responsables.</p><% } %>
+    <div class="prose"><%= association.description %></div>
+    <dl class="facts">
+      <div><dt>Email</dt><dd><a href="mailto:<%= association.contactEmail %>"><%= association.contactEmail %></a></dd></div>
+      <% if (association.contactPhone) { %><div><dt>Téléphone</dt><dd><%= association.contactPhone %></dd></div><% } %>
+    </dl>
+  </section>
+  <section aria-labelledby="ev">
+    <h2 id="ev">Prochains événements</h2>
+    <% if (events.length === 0) { %>
+      <p class="empty">Aucun événement à venir pour cette association.</p>
+    <% } else { %>
+      <ol class="agenda">
+        <% for (const event of events) { %><%- include('../partials/event-row', { event }) %><% } %>
+      </ol>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

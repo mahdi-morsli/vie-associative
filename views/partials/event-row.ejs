@@ -1,0 +1,23 @@
+<%
+  const assoc = event.association && event.association.name ? event.association : null;
+  const past = isPast(event);
+  const left = seatsLeft(event);
+%>
+<li>
+  <a class="row cat-<%= event.category %>" href="/events/<%= event.id %>">
+    <div class="day">
+      <span class="day-num"><%= dayNum(event.date) %></span>
+      <span class="day-wk"><%= weekdayShort(event.date) %></span>
+    </div>
+    <div>
+      <h3 class="row-title"><%= event.title %></h3>
+      <p class="row-meta"><% if (assoc) { %><strong><%= assoc.name %></strong>, <% } %><%= event.location %>, <%= fmtTime(event.date) %></p>
+    </div>
+    <div class="row-side">
+      <% if (!event.isPublished) { %><span class="badge badge-draft">Brouillon</span>
+      <% } else if (past) { %><span class="seats-past">Terminé</span>
+      <% } else if (isFull(event)) { %><span class="seats-full">Complet</span>
+      <% } else { %><span class="<%= left <= 5 ? 'seats-low' : '' %>"><%= left %> place<%= left > 1 ? 's' : '' %></span><% } %>
+    </div>
+  </a>
+</li>

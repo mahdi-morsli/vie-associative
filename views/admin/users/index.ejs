@@ -1,0 +1,49 @@
+<%- include('../../partials/admin-head', { title, section }) %>
+<%
+  const roleOptions = [{ value: '', label: 'Tous les rôles' }].concat(roles.map((r) => ({ value: r, label: ROLE_LABELS[r] })));
+%>
+<div class="admin-bar"><h1>Utilisateurs</h1></div>
+<form class="filters" method="get" action="/admin/users" role="search">
+  <%- include('../../partials/field', { name: 'q', label: 'Recherche', type: 'search', value: filters.q }) %>
+  <%- include('../../partials/field', { name: 'role', label: 'Rôle', type: 'select', options: roleOptions, value: filters.role }) %>
+  <div class="field"><button class="btn btn-primary" type="submit">Filtrer</button></div>
+</form>
+<p class="muted"><%= page.total %> compte<%= page.total > 1 ? 's' : '' %></p>
+<div class="table-wrap">
+  <% if (page.items.length === 0) { %>
+    <p class="table-empty">Aucun utilisateur.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Association</th><th></th></tr></thead>
+      <tbody>
+        <% for (const person of page.items) { %>
+          <tr>
+            <td class="title"><%= person.firstName %> <%= person.lastName %></td>
+            <td><%= person.email %></td>
+            <td><span class="badge"><%= roleLabel(person.role) %></span></td>
+            <td><%= person.association && person.association.name ? person.association.name : '' %></td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-sm" href="/admin/users/<%= person.id %>/edit">Modifier</a>
+                <% if (person.id !== currentUser.id) { %>
+                  <form class="inline-form" action="/admin/users/<%= person.id %>/delete" method="post" data-confirm="Supprimer ce compte et toutes ses inscriptions ?">
+                    <%- csrfField() %>
+                    <button class="btn btn-sm btn-danger" type="submit">Supprimer</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<% if (page.pages > 1) { %>
+  <nav class="pager" aria-label="Pagination">
+    <% if (page.page > 1) { %><a class="btn" href="/admin/users<%= qs(filters, { page: page.page - 1 }) %>">Page précédente</a><% } else { %><span></span><% } %>
+    <span>Page <%= page.page %> sur <%= page.pages %></span>
+    <% if (page.page < page.pages) { %><a class="btn" href="/admin/users<%= qs(filters, { page: page.page + 1 }) %>">Page suivante</a><% } else { %><span></span><% } %>
+  </nav>
+<% } %>
+<%- include('../../partials/admin-foot') %>

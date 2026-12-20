@@ -1,0 +1,45 @@
+<%- include('../partials/head', { title: 'Mes inscriptions' }) %>
+<div class="wrap">
+  <section class="hero"><h1>Mes inscriptions</h1></section>
+
+  <h2>À venir</h2>
+  <% if (upcoming.length === 0) { %>
+    <p class="empty">Vous n’êtes inscrit à aucun événement à venir. <a href="/events">Parcourir le programme</a></p>
+  <% } else { %>
+    <ul class="tickets">
+      <% for (const registration of upcoming) { const event = registration.event; if (!event) continue; %>
+        <li class="ticket cat-<%= event.category %>">
+          <div class="day"><span class="day-num"><%= dayNum(event.date) %></span><span class="day-wk"><%= monthLong(event.date) %></span></div>
+          <div>
+            <h3 class="row-title"><a href="/events/<%= event.id %>"><%= event.title %></a></h3>
+            <p class="row-meta"><% if (event.association && event.association.name) { %><strong><%= event.association.name %></strong>, <% } %><%= event.location %>, <%= fmtDateLong(event.date) %> à <%= fmtTime(event.date) %></p>
+          </div>
+          <div class="actions">
+            <form action="/events/<%= event.id %>/cancel" method="post" data-confirm="Annuler votre inscription ?">
+              <%- csrfField() %>
+              <input type="hidden" name="next" value="/my-registrations">
+              <button class="btn btn-sm btn-danger" type="submit">Annuler</button>
+            </form>
+          </div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+
+  <% if (history.length > 0) { %>
+    <h2>Historique</h2>
+    <ul class="tickets">
+      <% for (const registration of history) { const event = registration.event; if (!event) continue; %>
+        <li class="ticket is-off cat-<%= event.category %>">
+          <div class="day"><span class="day-num"><%= dayNum(event.date) %></span><span class="day-wk"><%= monthLong(event.date) %></span></div>
+          <div>
+            <h3 class="row-title"><a href="/events/<%= event.id %>"><%= event.title %></a></h3>
+            <p class="row-meta"><%= fmtDateShort(event.date) %>, <%= event.location %></p>
+          </div>
+          <div class="actions"><span class="badge <%= registration.status === 'confirmed' ? 'badge-ok' : 'badge-off' %>"><%= registration.status === 'confirmed' ? 'Terminé' : statusLabel(registration.status) %></span></div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

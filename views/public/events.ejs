@@ -1,0 +1,39 @@
+<%- include('../partials/head', { title: 'Événements' }) %>
+<%
+  const categoryOptions = [{ value: '', label: 'Toutes les catégories' }].concat(categories.map((c) => ({ value: c, label: CATEGORY_LABELS[c] })));
+  const associationOptions = [{ value: '', label: 'Toutes les associations' }].concat(associations.map((a) => ({ value: a.id, label: a.name })));
+  const whenOptions = [{ value: 'upcoming', label: 'À venir' }, { value: 'past', label: 'Passés' }, { value: 'all', label: 'Tous' }];
+%>
+<div class="wrap">
+  <section class="hero">
+    <h1>Le programme</h1>
+    <form class="filters" method="get" action="/events" role="search">
+      <%- include('../partials/field', { name: 'q', label: 'Recherche', type: 'search', value: filters.q }) %>
+      <%- include('../partials/field', { name: 'category', label: 'Catégorie', type: 'select', options: categoryOptions, value: filters.category }) %>
+      <%- include('../partials/field', { name: 'association', label: 'Association', type: 'select', options: associationOptions, value: filters.association }) %>
+      <%- include('../partials/field', { name: 'when', label: 'Période', type: 'select', options: whenOptions, value: filters.when }) %>
+      <div class="field"><button class="btn btn-primary" type="submit">Filtrer</button></div>
+    </form>
+  </section>
+
+  <p class="muted" aria-live="polite"><%= page.total %> événement<%= page.total > 1 ? 's' : '' %></p>
+  <% if (page.items.length === 0) { %>
+    <p class="empty">Aucun événement ne correspond à votre recherche. <a href="/events">Réinitialiser les filtres</a></p>
+  <% } else { %>
+    <% for (const group of groupByMonth(page.items)) { %>
+      <h2 class="agenda-month"><%= group.key %></h2>
+      <ol class="agenda">
+        <% for (const event of group.events) { %><%- include('../partials/event-row', { event }) %><% } %>
+      </ol>
+    <% } %>
+  <% } %>
+
+  <% if (page.pages > 1) { %>
+    <nav class="pager" aria-label="Pagination">
+      <% if (page.page > 1) { %><a class="btn" href="/events<%= qs(filters, { page: page.page - 1 }) %>">Page précédente</a><% } else { %><span></span><% } %>
+      <span>Page <%= page.page %> sur <%= page.pages %></span>
+      <% if (page.page < page.pages) { %><a class="btn" href="/events<%= qs(filters, { page: page.page + 1 }) %>">Page suivante</a><% } else { %><span></span><% } %>
+    </nav>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

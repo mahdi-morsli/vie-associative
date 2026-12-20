@@ -1,0 +1,22 @@
+<%
+  const fieldId = 'f-' + name;
+  const fieldError = locals.fieldError ? String(locals.fieldError) : '';
+  const fieldValue = (locals.value === undefined || locals.value === null) ? '' : locals.value;
+  const kind = locals.type || 'text';
+  const describedBy = fieldError ? fieldId + '-error' : '';
+%>
+<div class="field<%= fieldError ? ' has-error' : '' %>">
+  <label for="<%= fieldId %>"><%= label %><% if (locals.hint) { %> <span class="hint"><%= locals.hint %></span><% } %></label>
+  <% if (kind === 'textarea') { %>
+    <textarea id="<%= fieldId %>" name="<%= name %>" rows="<%= locals.rows || 5 %>"<%= locals.required ? ' required' : '' %><%= locals.maxlength ? ' maxlength=' + locals.maxlength : '' %><%- fieldError ? ' aria-invalid="true" aria-describedby="' + describedBy + '"' : '' %>><%= fieldValue %></textarea>
+  <% } else if (kind === 'select') { %>
+    <select id="<%= fieldId %>" name="<%= name %>"<%= locals.required ? ' required' : '' %><%= locals.disabled ? ' disabled' : '' %><%- fieldError ? ' aria-invalid="true" aria-describedby="' + describedBy + '"' : '' %>>
+      <% for (const option of locals.options || []) { %>
+        <option value="<%= option.value %>"<%= String(option.value) === String(fieldValue) ? ' selected' : '' %>><%= option.label %></option>
+      <% } %>
+    </select>
+  <% } else { %>
+    <input id="<%= fieldId %>" name="<%= name %>" type="<%= kind %>" value="<%= kind === 'password' ? '' : fieldValue %>"<%= locals.required ? ' required' : '' %><%= locals.autocomplete ? ' autocomplete=' + locals.autocomplete : '' %><%= locals.min !== undefined ? ' min=' + locals.min : '' %><%= locals.max !== undefined ? ' max=' + locals.max : '' %><%= locals.maxlength ? ' maxlength=' + locals.maxlength : '' %><%- fieldError ? ' aria-invalid="true" aria-describedby="' + describedBy + '"' : '' %>>
+  <% } %>
+  <% if (fieldError) { %><p class="field-error" id="<%= describedBy %>"><%= fieldError %></p><% } %>
+</div>

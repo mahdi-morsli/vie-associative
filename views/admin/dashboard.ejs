@@ -1,0 +1,43 @@
+<%- include('../partials/admin-head', { title, section }) %>
+<div class="admin-bar">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="muted">
+      <% if (currentUser.role === 'admin') { %>Vous gérez toutes les associations de l’école.
+      <% } else if (associations[0]) { %>Vous gérez l’association « <%= associations[0].name %> ».
+      <% } else { %>Aucune association ne vous est rattachée.<% } %>
+    </p>
+  </div>
+  <% if (currentUser.role === 'admin' || associations[0]) { %><a class="btn btn-primary" href="/admin/events/new">Nouvel événement</a><% } %>
+</div>
+
+<div class="stats">
+  <div class="stat"><b><%= stats.total %></b><span>Événements</span></div>
+  <div class="stat"><b><%= stats.published %></b><span>Publiés</span></div>
+  <div class="stat"><b><%= stats.upcoming %></b><span>À venir</span></div>
+  <div class="stat"><b><%= stats.registrations %></b><span>Inscriptions confirmées</span></div>
+</div>
+
+<h2>Prochains événements</h2>
+<div class="table-wrap">
+  <% if (upcoming.length === 0) { %>
+    <p class="table-empty">Aucun événement à venir.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Événement</th><th>Date</th><th>Association</th><th class="num">Inscrits</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% for (const event of upcoming) { %>
+          <tr>
+            <td class="title"><%= event.title %></td>
+            <td class="nowrap"><%= fmtDateShort(event.date) %> à <%= fmtTime(event.date) %></td>
+            <td><%= event.association && event.association.name %></td>
+            <td class="num"><%= event.registeredCount %> / <%= event.capacity %></td>
+            <td><span class="badge <%= event.isPublished ? 'badge-ok' : 'badge-draft' %>"><%= event.isPublished ? 'Publié' : 'Brouillon' %></span></td>
+            <td><div class="actions"><a class="btn btn-sm" href="/admin/events/<%= event.id %>/registrations">Inscrits</a></div></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

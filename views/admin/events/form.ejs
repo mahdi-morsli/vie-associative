@@ -1,0 +1,33 @@
+<%- include('../../partials/admin-head', { title, section }) %>
+<%
+  const isAdminUser = currentUser.role === 'admin';
+  const associationOptions = associations.filter((a) => a.isActive || String(a.id) === String(event.association)).map((a) => ({ value: a.id, label: a.name + (a.isActive ? '' : ' (désactivée)') }));
+  if (isAdminUser) associationOptions.unshift({ value: '', label: 'Choisir une association' });
+  const categoryOptions = categories.map((c) => ({ value: c, label: CATEGORY_LABELS[c] }));
+  const minCapacity = Math.max(1, Number(event.registeredCount) || 1);
+%>
+<p class="crumb"><a href="/admin/events">Événements</a></p>
+<h1><%= title %></h1>
+<form class="form-card" method="post" action="<%= mode === 'create' ? '/admin/events' : '/admin/events/' + String(event._id) %>">
+  <%- csrfField() %>
+  <%- include('../../partials/field', { name: 'title', label: 'Titre', value: event.title, fieldError: errors.title, required: true, maxlength: 120 }) %>
+  <%- include('../../partials/field', { name: 'description', label: 'Description', type: 'textarea', rows: 7, value: event.description, fieldError: errors.description, required: true, maxlength: 5000 }) %>
+  <div class="form-grid">
+    <%- include('../../partials/field', { name: 'date', label: 'Date et heure', type: 'datetime-local', value: inputDateTime(event.date), fieldError: errors.date, required: true }) %>
+    <%- include('../../partials/field', { name: 'location', label: 'Lieu', value: event.location, fieldError: errors.location, required: true, maxlength: 150 }) %>
+    <%- include('../../partials/field', { name: 'capacity', label: 'Capacité', hint: mode === 'edit' ? '(' + (event.registeredCount || 0) + ' inscrits)' : '', type: 'number', value: event.capacity, fieldError: errors.capacity, required: true, min: minCapacity, max: 10000 }) %>
+    <%- include('../../partials/field', { name: 'category', label: 'Catégorie', type: 'select', options: categoryOptions, value: event.category || 'autre', fieldError: errors.category, required: true }) %>
+  </div>
+  <% if (isAdminUser) { %>
+    <%- include('../../partials/field', { name: 'association', label: 'Association organisatrice', type: 'select', options: associationOptions, value: event.association, fieldError: errors.association, required: true }) %>
+  <% } else { %>
+    <p><strong>Association organisatrice :</strong> <%= associations[0] ? associations[0].name : 'aucune' %></p>
+    <% if (errors.association) { %><p class="field-error"><%= errors.association %></p><% } %>
+  <% } %>
+  <label class="check"><input type="checkbox" name="isPublished" value="on"<%= (event.isPublished === true || event.isPublished === 'on' || event.isPublished === 'true') ? ' checked' : '' %>> Publier l’événement (visible par les étudiants)</label>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit"><%= mode === 'create' ? 'Créer l’événement' : 'Enregistrer' %></button>
+    <a class="btn" href="/admin/events">Annuler</a>
+  </div>
+</form>
+<%- include('../../partials/admin-foot') %>

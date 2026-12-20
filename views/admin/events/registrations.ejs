@@ -1,0 +1,44 @@
+<%- include('../../partials/admin-head', { title, section }) %>
+<p class="crumb"><a href="/admin/events">Événements</a></p>
+<div class="admin-bar">
+  <div>
+    <h1><%= event.title %></h1>
+    <p class="muted"><%= fmtDateLong(event.date) %> à <%= fmtTime(event.date) %>, <%= event.location %>. <strong><%= event.registeredCount %> / <%= event.capacity %></strong> places occupées.</p>
+  </div>
+  <a class="btn" href="/admin/events/<%= event.id %>/edit">Modifier l’événement</a>
+</div>
+<nav class="tabs" aria-label="Filtrer les inscriptions">
+  <a href="/admin/events/<%= event.id %>/registrations"<%- status === '' ? ' aria-current="true"' : '' %>>Toutes</a>
+  <a href="/admin/events/<%= event.id %>/registrations?status=confirmed"<%- status === 'confirmed' ? ' aria-current="true"' : '' %>>Confirmées</a>
+  <a href="/admin/events/<%= event.id %>/registrations?status=cancelled"<%- status === 'cancelled' ? ' aria-current="true"' : '' %>>Annulées</a>
+</nav>
+<div class="table-wrap">
+  <% if (registrations.length === 0) { %>
+    <p class="table-empty">Aucune inscription.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Nom</th><th>Email</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% for (const registration of registrations) { const person = registration.user; %>
+          <tr>
+            <td class="title"><%= person ? person.firstName + ' ' + person.lastName : 'Compte supprimé' %></td>
+            <td><%= person ? person.email : '' %></td>
+            <td class="nowrap"><%= fmtDateShort(registration.registeredAt) %> <span class="muted"><%= fmtTime(registration.registeredAt) %></span></td>
+            <td><span class="badge <%= registration.status === 'confirmed' ? 'badge-ok' : 'badge-off' %>"><%= statusLabel(registration.status) %></span></td>
+            <td>
+              <div class="actions">
+                <% if (registration.status === 'confirmed') { %>
+                  <form class="inline-form" action="/admin/events/<%= event.id %>/registrations/<%= registration.id %>/cancel" method="post" data-confirm="Annuler cette inscription ?">
+                    <%- csrfField() %>
+                    <button class="btn btn-sm btn-danger" type="submit">Annuler</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../../partials/admin-foot') %>

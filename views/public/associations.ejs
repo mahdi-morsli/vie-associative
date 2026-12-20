@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'Associations' }) %>
+<div class="wrap">
+  <section class="hero">
+    <h1>Les associations</h1>
+    <form class="search" action="/associations" method="get" role="search">
+      <label class="visually-hidden" for="assoc-q">Rechercher une association</label>
+      <input id="assoc-q" type="search" name="q" value="<%= q %>" placeholder="Nom de l’association">
+      <button class="btn btn-primary" type="submit">Rechercher</button>
+    </form>
+  </section>
+  <% if (associations.length === 0) { %>
+    <p class="empty">Aucune association ne correspond à votre recherche.</p>
+  <% } else { %>
+    <ul class="assos">
+      <% for (const association of associations) { %>
+        <li>
+          <a class="asso" href="/associations/<%= association.id %>">
+            <%- include('../partials/logo', { association }) %>
+            <div><h2 class="asso-name"><%= association.name %></h2><p><%= truncate(association.description, 160) %></p></div>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

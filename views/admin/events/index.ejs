@@ -1,0 +1,44 @@
+<%- include('../../partials/admin-head', { title, section }) %>
+<div class="admin-bar">
+  <h1>Événements</h1>
+  <a class="btn btn-primary" href="/admin/events/new">Nouvel événement</a>
+</div>
+<div class="table-wrap">
+  <% if (events.length === 0) { %>
+    <p class="table-empty">Aucun événement pour le moment.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Événement</th><th>Date</th><th>Association</th><th>Catégorie</th><th class="num">Inscrits</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% for (const event of events) { %>
+          <tr>
+            <td class="title"><a href="/events/<%= event.id %>"><%= event.title %></a></td>
+            <td class="nowrap"><%= fmtDateShort(event.date) %><br><span class="muted"><%= fmtTime(event.date) %></span></td>
+            <td><%= event.association && event.association.name %></td>
+            <td><span class="chip cat-<%= event.category %>"><%= categoryLabel(event.category) %></span></td>
+            <td class="num"><%= event.registeredCount %> / <%= event.capacity %></td>
+            <td>
+              <span class="badge <%= event.isPublished ? 'badge-ok' : 'badge-draft' %>"><%= event.isPublished ? 'Publié' : 'Brouillon' %></span>
+              <% if (isPast(event)) { %><span class="badge">Passé</span><% } %>
+            </td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-sm" href="/admin/events/<%= event.id %>/registrations">Inscrits</a>
+                <a class="btn btn-sm" href="/admin/events/<%= event.id %>/edit">Modifier</a>
+                <form class="inline-form" action="/admin/events/<%= event.id %>/publish" method="post">
+                  <%- csrfField() %>
+                  <button class="btn btn-sm" type="submit"><%= event.isPublished ? 'Dépublier' : 'Publier' %></button>
+                </form>
+                <form class="inline-form" action="/admin/events/<%= event.id %>/delete" method="post" data-confirm="Supprimer définitivement cet événement et ses inscriptions ?">
+                  <%- csrfField() %>
+                  <button class="btn btn-sm btn-danger" type="submit">Supprimer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../../partials/admin-foot') %>

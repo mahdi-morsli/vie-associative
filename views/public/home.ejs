@@ -1,0 +1,45 @@
+<%- include('../partials/head', { title: '' }) %>
+<div class="wrap">
+  <section class="hero">
+    <h1>Ce qui se passe sur le <span class="hl">campus</span></h1>
+    <p class="lead">Soirées, tournois, conférences, ateliers : le programme de toutes les associations de l’école, et vos inscriptions au même endroit.</p>
+    <form class="search" action="/events" method="get" role="search">
+      <label class="visually-hidden" for="home-q">Rechercher un événement</label>
+      <input id="home-q" type="search" name="q" placeholder="Un événement, un lieu, un mot-clé">
+      <button class="btn btn-primary" type="submit">Rechercher</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="next">
+    <div class="section-title"><h2 id="next">Prochainement</h2><a href="/events">Tout le programme (<%= total %>)</a></div>
+    <% if (events.length === 0) { %>
+      <p class="empty">Aucun événement à venir pour le moment. Revenez bientôt.</p>
+    <% } else { %>
+      <% for (const group of groupByMonth(events)) { %>
+        <h3 class="agenda-month"><%= group.key %></h3>
+        <ol class="agenda">
+          <% for (const event of group.events) { %><%- include('../partials/event-row', { event }) %><% } %>
+        </ol>
+      <% } %>
+    <% } %>
+  </section>
+
+  <section aria-labelledby="assos">
+    <div class="section-title"><h2 id="assos">Les associations</h2><a href="/associations">Toutes les associations</a></div>
+    <% if (associations.length === 0) { %>
+      <p class="empty">Aucune association active pour le moment.</p>
+    <% } else { %>
+      <ul class="assos">
+        <% for (const association of associations) { %>
+          <li>
+            <a class="asso" href="/associations/<%= association.id %>">
+              <%- include('../partials/logo', { association }) %>
+              <div><h3 class="asso-name"><%= association.name %></h3><p><%= truncate(association.description, 110) %></p></div>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

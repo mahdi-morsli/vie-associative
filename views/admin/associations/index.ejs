@@ -1,0 +1,35 @@
+<%- include('../../partials/admin-head', { title, section }) %>
+<div class="admin-bar">
+  <h1><%= currentUser.role === 'admin' ? 'Associations' : 'Mon association' %></h1>
+  <% if (currentUser.role === 'admin') { %><a class="btn btn-primary" href="/admin/associations/new">Nouvelle association</a><% } %>
+</div>
+<div class="table-wrap">
+  <% if (associations.length === 0) { %>
+    <p class="table-empty">Aucune association.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Association</th><th>Contact</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% for (const association of associations) { %>
+          <tr>
+            <td class="title"><%= association.name %></td>
+            <td><a href="mailto:<%= association.contactEmail %>"><%= association.contactEmail %></a><% if (association.contactPhone) { %><br><span class="muted"><%= association.contactPhone %></span><% } %></td>
+            <td><span class="badge <%= association.isActive ? 'badge-ok' : 'badge-off' %>"><%= association.isActive ? 'Active' : 'Désactivée' %></span></td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-sm" href="/admin/associations/<%= association.id %>/edit">Modifier</a>
+                <% if (currentUser.role === 'admin') { %>
+                  <form class="inline-form" action="/admin/associations/<%= association.id %>/toggle" method="post" data-confirm="<%= association.isActive ? 'Désactiver cette association masquera ses événements au public. Continuer ?' : 'Réactiver cette association ?' %>">
+                    <%- csrfField() %>
+                    <button class="btn btn-sm <%= association.isActive ? 'btn-danger' : '' %>" type="submit"><%= association.isActive ? 'Désactiver' : 'Activer' %></button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('../../partials/admin-foot') %>

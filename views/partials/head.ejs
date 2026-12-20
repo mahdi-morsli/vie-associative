@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' | ' : '' %>Vie de campus</title>
+  <meta name="description" content="Associations et événements de l’école : consultez le programme et inscrivez-vous en quelques clics.">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">Vie de campus</a>
+    <nav class="site-nav" aria-label="Navigation principale">
+      <a href="/events"<%- currentPath.startsWith('/events') ? ' aria-current="page"' : '' %>>Événements</a>
+      <a href="/associations"<%- currentPath.startsWith('/associations') ? ' aria-current="page"' : '' %>>Associations</a>
+      <% if (currentUser) { %>
+        <a href="/my-registrations"<%- currentPath === '/my-registrations' ? ' aria-current="page"' : '' %>>Mes inscriptions</a>
+        <% if (currentUser.role !== 'student') { %><a href="/admin">Back-office</a><% } %>
+        <span class="who"><%= currentUser.firstName %></span>
+        <form class="inline-form" action="/logout" method="post"><%- csrfField() %><button class="link" type="submit">Déconnexion</button></form>
+      <% } else { %>
+        <a href="/login">Connexion</a>
+        <a class="btn btn-primary" href="/register">Créer un compte</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<div class="wrap flashes" aria-live="polite">
+  <% for (const message of takeFlash()) { %><p class="flash flash-<%= message.type %>" role="status"><%= message.message %></p><% } %>
+</div>
+<main id="main">

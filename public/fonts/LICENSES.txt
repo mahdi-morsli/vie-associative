@@ -1,0 +1,3 @@
+Bricolage Grotesque et Atkinson Hyperlegible sont distribuées sous licence SIL Open Font License 1.1.
+Texte de la licence : https://openfontlicense.org
+Fichiers issus des paquets @fontsource-variable/bricolage-grotesque et @fontsource/atkinson-hyperlegible.
